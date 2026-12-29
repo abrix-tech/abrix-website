@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABRIX | AI × SolidWorks</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b1f3a;--mut:#4d6385;--blue:#1456f0;--sky:#dceaff;--line:#c7d9f5;--bg:#f7faff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.9 Vazirmatn,Tahoma,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{position:fixed;inset:0 0 auto;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:#fffc;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:9}
+.logo{font:800 21px Sora,sans-serif;color:var(--blue)}nav{display:flex;gap:26px;font-size:14px}nav a.on{color:var(--blue);font-weight:800}
+.tools{display:flex;gap:10px;align-items:center}.ic{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff}.ic svg{width:17px;height:17px;fill:var(--blue)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}#lang{font-weight:800;color:var(--blue)}
+section{max-width:1160px;margin:auto;padding:110px 24px 30px}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+h1{font-size:clamp(38px,5.6vw,72px);line-height:1.3;font-weight:900}h2{font-size:clamp(28px,3.6vw,44px);line-height:1.4;font-weight:900;margin-bottom:8px}h3{font-size:19px;line-height:1.6}
+.lead{color:var(--mut);max-width:56ch;margin:18px 0 28px}
+.btn{display:inline-block;background:var(--blue);color:#fff;padding:12px 28px;border-radius:8px;font-weight:800;margin-inline-end:10px;box-shadow:0 10px 24px #1456f040}.btn.alt{background:#fff;color:var(--blue);box-shadow:none;border:1px solid var(--line)}
+.cad{background:#fffd;border:1px solid var(--line);border-radius:18px;box-shadow:0 40px 80px -30px #0b3a8a40;overflow:hidden}
+#part{display:block;width:100%;aspect-ratio:4/3}
+.tree{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}.tree button{padding:12px 4px;font-size:13px;color:var(--mut)}.tree button.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:30px}
+.card{background:#fffe;border:1px solid var(--line);border-radius:14px;padding:26px;transition:transform .25s,border-color .25s}.card p{color:var(--mut);font-size:14.5px}
+.arts .card:first-child{grid-column:1/-1;background:linear-gradient(120deg,#0d46cc,#1e7bf5);color:#fff}.arts .card:first-child p,.arts .card:first-child small,.arts .card:first-child button{color:#fff}
+.card small{color:var(--blue);font-weight:600}.card button{color:var(--blue);font-weight:800;margin-top:12px}.card:hover{transform:translateY(-4px);border-color:var(--blue)}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:12px}
+form{display:grid;gap:12px}input,textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+footer{text-align:center;padding:50px 20px 100px;color:var(--mut);font-size:14px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+#fab{position:fixed;bottom:20px;inset-inline-end:20px;z-index:10;background:var(--blue);color:#fff;border-radius:40px;padding:14px 22px;font-weight:800;box-shadow:0 12px 30px #1456f066}
+#chat{position:fixed;bottom:86px;inset-inline-end:20px;width:min(370px,calc(100vw - 40px));height:min(500px,calc(100vh - 170px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px #0b3a8a33;display:none;flex-direction:column;z-index:10;overflow:hidden}#chat.on{display:flex}
+#chat header{position:static;height:auto;padding:12px 16px;display:block;line-height:1.6}#chat header small{display:block;color:var(--mut);font-size:12px}
+#log{flex:1;overflow:auto;padding:14px;font-size:14px}.m{background:var(--sky);border-radius:12px;padding:8px 12px;margin-bottom:8px;width:fit-content;max-width:90%}.m.u{background:var(--blue);color:#fff;margin-inline-start:auto}
+#chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}#chips button{border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px}
+#ask{display:flex;gap:6px;padding:12px}#ask button{color:var(--blue);font-weight:800}
+dialog{margin:auto;width:min(760px,94vw);max-height:88vh;border:0;border-radius:16px;padding:30px;color:var(--ink)}dialog::backdrop{background:#0b1f3a99}#mb{white-space:pre-wrap}
+@media(max-width:860px){.hero{grid-template-columns:1fr}nav{display:none}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<header><a class="logo" href="#home">ABRIX</a><nav></nav><div class="tools"><a class="ic" target="_blank" rel="noopener" href="https://youtu.be/Ph2bV0PNRjI?feature=shared" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.8 15.5v-7l6 3.5z"/></svg></a>
+    <a class="ic" target="_blank" rel="noopener" href="https://www.instagram.com/abrix.tech?gwpx=cmw4OXh4aGhxODdh" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></a>
+    <a class="ic" href="mailto:abrixtech04@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 8L4.5 7.5v1.3L12 14l7.5-5.2V7.5z"/></svg></a><button id="lang"></button></div></header>
+<main>
+<section class="hero" id="home"><div><h1 data-t="h1"></h1><p class="lead" data-t="lead"></p><a class="btn" href="#articles" data-t="b1"></a><a class="btn alt" href="#tech" data-t="b2"></a></div>
+<div class="cad"><canvas id="part"></canvas><div class="tree"></div></div></section>
+<section id="tech"><h2 data-t="h_tech"></h2><p class="lead" data-t="h_tech_p"></p><div class="grid" id="techG"></div></section>
+<section id="projects"><h2 data-t="h_proj"></h2><p class="lead" data-t="h_proj_p"></p><div class="grid" id="projG"></div></section>
+<section id="articles"><h2 data-t="h_art"></h2><p class="lead" data-t="h_art_p"></p><div class="grid arts" id="artG"></div></section>
+<section id="about"><h2 data-t="h_about"></h2><p class="lead" data-t="about_p"></p><div class="grid"><div class="card rv"><h3 data-t="a_me"></h3><p dir="ltr">engarshiaabareshi<br>Mechanical Engineering Student</p></div><div class="card rv"><h3 data-t="a_ch"></h3><p data-t="a_ch_p"></p></div></div></section>
+<section id="contact"><h2 data-t="h_contact"></h2><p class="lead" data-t="contact_p"></p><div class="grid"><form class="rv" id="cf"><input id="cn" data-ph="f_name" required><input id="ce" type="email" data-ph="f_mail" required><textarea id="cm" rows="4" data-ph="f_msg" required></textarea><button class="btn" data-t="send"></button></form><div class="card rv"><h3 data-t="a_find"></h3><p dir="ltr">
+        <a target="_blank" rel="noopener" href="https://youtu.be/Ph2bV0PNRjI?feature=shared">&#9654; YouTube</a><br>
+        <a target="_blank" rel="noopener" href="https://www.instagram.com/abrix.tech?gwpx=cmw4OXh4aGhxODdh">&#9678; Instagram &mdash; abrix.tech</a><br>
+        <a href="mailto:abrixtech04@gmail.com">&#9993; abrixtech04@gmail.com</a><br>
+      </p></div></div></section>
+</main>
+<footer>© 2026 ABRIX — Beyond Ordinary</footer>
+<button id="fab"></button>
+<div id="chat"><header><b data-t="bot"></b><small data-t="botnote"></small></header><div id="log" aria-live="polite"></div><div id="chips"></div><form id="ask" style="display:flex"><input id="q" data-ph="askph"><button data-t="go"></button></form></div>
+<dialog id="dlg"><button id="x">✕</button><h3 id="mt"></h3><p id="mb"></p><p id="ms" style="margin-top:20px;border-top:1px solid #c7d9f5;padding-top:12px"></p></dialog>
+<script>
+const AI_AERO_FA=`به نام خداوند دانایی و آفرینش
+
+تهیه و تدوین: ABRIX | واحد پژوهش و فناوری
+
+چکیده
+
+آیرودینامیک از مهم‌ترین شاخه‌های مهندسی مکانیک و هوافضاست که رفتار جریان هوا در اطراف اجسام و تأثیر آن بر عملکرد سامانه‌های پروازی را بررسی می‌کند. با گسترش هوش مصنوعی و روش‌های یادگیری ماشین، شیوه‌های سنتی تحلیل جریان سیال وارد مرحله جدیدی شده‌اند. امروزه ترکیب هوش مصنوعی با دینامیک سیالات محاسباتی، امکان پیش‌بینی سریع‌تر رفتار جریان، بهینه‌سازی هندسه بال و بدنه هواپیما، تحلیل آشفتگی و توسعه سامانه‌های هوشمند طراحی را فراهم کرده است.
+
+این مقاله به بررسی تخصصی کاربردهای هوش مصنوعی در آیرودینامیک، دستاوردهای پژوهشگران بین‌المللی، فناوری‌های مورد استفاده و چشم‌انداز آینده این حوزه می‌پردازد.
+
+واژگان کلیدی: هوش مصنوعی، آیرودینامیک، هوافضا، یادگیری ماشین، دینامیک سیالات محاسباتی، شبکه عصبی، آشفتگی جریان، بهینه‌سازی هندسی.
+
+۱. مقدمه؛ هوش مصنوعی و تحول در مهندسی
+
+هوش مصنوعی شاخه‌ای از علوم رایانه است که با هدف توسعه سامانه‌های قادر به یادگیری، تحلیل و تصمیم‌گیری شکل گرفته است. ترکیب این فناوری با علوم مهندسی، زمینه‌ساز تحول در روش‌های طراحی، شبیه‌سازی و حل مسائل پیچیده شده است.
+
+در مهندسی هوافضا، این تحول به‌ویژه در تحلیل جریان هوا، طراحی سطوح آیرودینامیکی و بهینه‌سازی عملکرد هواپیما اهمیت پیدا کرده است. هوش مصنوعی دیگر صرفاً یک ابزار پردازش اطلاعات نیست؛ بلکه به یکی از فناوری‌های نوظهور در توسعه نسل جدید روش‌های مهندسی تبدیل شده است.
+
+۲. جایگاه هوش مصنوعی در آیرودینامیک محاسباتی
+
+آیرودینامیک به بررسی رفتار هوا در اطراف سطوح و اجسام می‌پردازد. در هواپیما، شکل بال، بدنه، دم، ورودی موتور و سایر اجزای خارجی بر عملکرد پروازی تأثیر مستقیم دارند.
+
+یکی از ابزارهای اصلی تحلیل این رفتار، دینامیک سیالات محاسباتی یا CFD است. این فناوری با استفاده از روش‌های عددی، امکان شبیه‌سازی جریان هوا و بررسی پارامترهایی مانند فشار، سرعت، دما و نیروهای آیرودینامیکی را فراهم می‌کند.
+
+با وجود توانایی بالای CFD، شبیه‌سازی‌های دقیق در هندسه‌های پیچیده و شرایط مختلف جریان ممکن است به منابع محاسباتی قابل‌توجهی نیاز داشته باشند.
+
+هوش مصنوعی در این مرحله وارد عمل می‌شود. الگوریتم‌های یادگیری ماشین می‌توانند از داده‌های حاصل از آزمایش‌های تونل باد و شبیه‌سازی‌های عددی الگوهای پیچیده جریان را استخراج کنند و برای پیش‌بینی شرایط جدید مورد استفاده قرار گیرند.
+
+در نتیجه، ترکیب CFD و هوش مصنوعی می‌تواند فرآیند تحلیل و طراحی آیرودینامیکی را کارآمدتر کند؛ البته به شرط آنکه نتایج مدل‌های هوشمند با داده‌های معتبر و شبیه‌سازی‌های فیزیکی ارزیابی شوند.
+
+۳. پیش‌بینی میدان جریان با استفاده از شبکه‌های عصبی
+
+یکی از کاربردهای مهم یادگیری عمیق در آیرودینامیک، پیش‌بینی میدان جریان هوا است.
+
+میدان جریان شامل اطلاعات مکانی و زمانی مربوط به سرعت، فشار، دما و سایر ویژگی‌های سیال است. در روش‌های متداول، محاسبه این اطلاعات مستلزم حل عددی معادلات حاکم بر جریان است.
+
+شبکه‌های عصبی عمیق می‌توانند با آموزش بر روی مجموعه‌ای از داده‌های معتبر، ارتباط میان هندسه جسم، شرایط جریان و پاسخ آیرودینامیکی را یاد بگیرند.
+
+برای مثال، یک مدل آموزش‌دیده می‌تواند اطلاعات مربوط به یک پروفیل بال و شرایط جریان را دریافت کند و توزیع تقریبی فشار یا سرعت را پیش‌بینی کند.
+
+این قابلیت در بررسی تعداد زیادی از طرح‌های مهندسی اهمیت دارد؛ زیرا امکان ارزیابی اولیه گزینه‌های مختلف را بدون اجرای مجدد تمام مراحل سنگین شبیه‌سازی فراهم می‌کند.
+
+یکی از موضوعات پژوهشی مهم در این زمینه، استفاده از مدل‌های یادگیری عمیق برای پیش‌بینی آیرودینامیک هواپیما در شرایط مختلف پروازی است.
+
+۴. بهینه‌سازی هندسه بال و سطوح آیرودینامیکی
+
+طراحی بال هواپیما یکی از پیچیده‌ترین مسائل مهندسی هوافضاست. هندسه پروفیل، انحنای سطح، ضخامت بال، نسبت منظری و شرایط جریان بر نیروی برآ، نیروی پسا و عملکرد کلی هواپیما تأثیر می‌گذارند.
+
+در روش‌های سنتی، مهندسان با استفاده از شبیه‌سازی عددی، آزمایش تونل باد و تحلیل‌های مهندسی، طرح‌های مختلف را بررسی می‌کنند.
+
+هوش مصنوعی این فرآیند را با ایجاد امکان جست‌وجوی هوشمند در میان گزینه‌های متعدد طراحی گسترش می‌دهد.
+
+الگوریتم‌های ژنتیک، یادگیری تقویتی، شبکه‌های عصبی و مدل‌های جانشین می‌توانند در شناسایی هندسه‌های مناسب نقش داشته باشند.
+
+یکی از پژوهش‌های مهم در این زمینه، مقاله منتشرشده توسط Jichao Li، Xiaosong Du و Joaquim R. R. A. Martins در سال ۲۰۲۲ است.
+
+این پژوهش با عنوان «یادگیری ماشین در بهینه‌سازی شکل آیرودینامیکی» در نشریه معتبر Progress in Aerospace Sciences منتشر شده است.
+
+پژوهشگران در این مقاله کاربرد یادگیری ماشین را در سه بخش اصلی بررسی کرده‌اند:
+
+• ساده‌سازی فضای طراحی هندسی؛
+• افزایش سرعت تحلیل آیرودینامیکی؛
+• توسعه ساختارهای کارآمدتر برای فرآیند بهینه‌سازی.
+
+این پژوهش نشان می‌دهد که یادگیری ماشین می‌تواند نقش مهمی در توسعه روش‌های نوین طراحی آیرودینامیکی داشته باشد؛ هرچند آموزش مدل‌ها و بهینه‌سازی‌های بزرگ‌مقیاس همچنان با محدودیت‌های محاسباتی روبه‌رو هستند.
+
+۵. تحلیل آشفتگی جریان و رفتار لایه مرزی
+
+یکی از چالش‌های اساسی در مکانیک سیالات، بررسی جریان‌های آشفته است.
+
+آشفتگی زمانی اهمیت پیدا می‌کند که جریان هوا با نوسانات پیچیده سرعت و فشار همراه باشد. این پدیده در اطراف بال هواپیما، بدنه، ورودی موتور و اجزای مختلف پروازی مشاهده می‌شود.
+
+یکی از موضوعات مهم در این حوزه، لایه مرزی است؛ ناحیه‌ای نزدیک سطح جسم که در آن اثر ویسکوزیته هوا بر رفتار جریان اهمیت ویژه‌ای دارد.
+
+در شرایط خاص، لایه مرزی ممکن است از سطح جدا شود. این پدیده که جدایش جریان نام دارد، می‌تواند موجب افزایش پسا، کاهش عملکرد آیرودینامیکی و تغییر رفتار جریان در اطراف سطح شود.
+
+هوش مصنوعی می‌تواند با تحلیل داده‌های شبیه‌سازی و آزمایشگاهی، الگوهای پیچیده آشفتگی را شناسایی کند و در توسعه مدل‌های پیش‌بینی رفتار جریان به کار رود.
+
+از جمله زمینه‌های مهم تحقیقاتی در این بخش می‌توان به موارد زیر اشاره کرد:
+
+• پیش‌بینی جدایش لایه مرزی؛
+• شناسایی ساختارهای گردابه‌ای؛
+• تحلیل جریان‌های برشی؛
+• مدل‌سازی آشفتگی؛
+• بررسی برهم‌کنش جریان و سطح هواپیما؛
+• تشخیص تغییرات ناگهانی فشار و سرعت.
+
+با این حال، پیش‌بینی آشفتگی از دشوارترین مسائل یادگیری ماشین در مکانیک سیالات است و مدل‌های هوشمند باید در شرایط مختلف به‌صورت مستقل اعتبارسنجی شوند.
+
+۶. شبکه‌های عصبی آگاه از فیزیک؛ پیوند هوش مصنوعی و قوانین طبیعت
+
+یکی از پیشرفت‌های مهم در هوش مصنوعی علمی، توسعه شبکه‌های عصبی آگاه از فیزیک یا Physics-Informed Neural Networks است.
+
+در شبکه‌های عصبی متداول، آموزش عمدتاً بر اساس داده‌های ورودی و خروجی انجام می‌شود. اما در شبکه‌های آگاه از فیزیک، قوانین بنیادی حاکم بر مسئله نیز در فرآیند آموزش مدل لحاظ می‌شوند.
+
+این رویکرد در مسائل مکانیک سیالات اهمیت زیادی دارد؛ زیرا مدل هوشمند باید علاوه بر پیش‌بینی مناسب، با اصول فیزیکی مانند بقای جرم و اندازه حرکت نیز سازگار باشد.
+
+سه پژوهشگر برجسته در شکل‌گیری و توسعه این چارچوب عبارت‌اند از: Maziar Raissi، Paris Perdikaris و George Em Karniadakis.
+
+این پژوهشگران در سال ۲۰۱۹ مقاله‌ای با عنوان «شبکه‌های عصبی آگاه از فیزیک: چارچوبی برای حل مسائل مستقیم و معکوس معادلات دیفرانسیل جزئی غیرخطی» در نشریه Journal of Computational Physics منتشر کردند.
+
+این پژوهش یکی از آثار تأثیرگذار در توسعه یادگیری عمیق مبتنی بر قوانین فیزیکی به شمار می‌رود.
+
+اهمیت این رویکرد در آیرودینامیک، امکان ترکیب اطلاعات حاصل از شبیه‌سازی، داده‌های تجربی و دانش فیزیکی برای ساخت مدل‌های پیش‌بینی‌کننده است.
+
+۷. کاربرد هوش مصنوعی در جریان‌های تراصوتی و فراصوتی
+
+در سرعت‌های بالا، رفتار جریان هوا پیچیده‌تر می‌شود و پدیده‌هایی مانند موج ضربه‌ای، تغییرات شدید فشار، تغییر چگالی و برهم‌کنش جریان با لایه مرزی اهمیت پیدا می‌کنند.
+
+این پدیده‌ها در طراحی هواپیماهای تراصوتی و فراصوتی از اهمیت ویژه‌ای برخوردارند.
+
+هوش مصنوعی می‌تواند در تحلیل و پیش‌بینی موارد زیر مورد استفاده قرار گیرد:
+
+• شناسایی نواحی تشکیل موج ضربه‌ای؛
+• پیش‌بینی توزیع فشار در اطراف سطوح آیرودینامیکی؛
+• بررسی تغییرات جریان در شرایط مختلف پروازی؛
+• تحلیل برهم‌کنش موج ضربه‌ای و لایه مرزی؛
+• کمک به بهینه‌سازی طراحی آیرودینامیکی.
+
+در این حوزه، مدل‌های هوشمند می‌توانند به‌عنوان ابزار مکمل شبیه‌سازی‌های دقیق CFD عمل کنند.
+
+۸. مدل‌های جانشین؛ کاهش هزینه شبیه‌سازی‌های مهندسی
+
+یکی از کاربردهای مهم یادگیری ماشین در مهندسی هوافضا، توسعه مدل‌های جانشین یا Surrogate Models است.
+
+مدل جانشین یک مدل محاسباتی است که با استفاده از داده‌های حاصل از شبیه‌سازی یا آزمایش آموزش داده می‌شود و می‌تواند پاسخ‌های تقریبی یک سامانه پیچیده را با هزینه محاسباتی کمتر پیش‌بینی کند.
+
+برای مثال، در فرآیند طراحی بال هواپیما ممکن است مهندس بخواهد عملکرد تعداد زیادی هندسه مختلف را بررسی کند.
+
+اجرای شبیه‌سازی دقیق برای تمام این گزینه‌ها زمان‌بر است. در چنین شرایطی، مدل جانشین آموزش‌دیده می‌تواند برای ارزیابی اولیه طرح‌های جدید به کار گرفته شود.
+
+این روش در موارد زیر کاربرد دارد:
+
+• بهینه‌سازی پروفیل‌های آیرودینامیکی؛
+• بررسی عملکرد هندسه‌های مختلف بال؛
+• پیش‌بینی ضرایب برآ و پسا؛
+• تحلیل سریع شرایط مختلف جریان؛
+• کاهش تعداد شبیه‌سازی‌های پرهزینه.
+
+با این حال، مدل جانشین جایگزین قطعی شبیه‌سازی فیزیکی نیست و نتایج نهایی آن باید با روش‌های معتبر بررسی شوند.
+
+۹. پژوهشگران برجسته و دستاوردهای علمی
+
+توسعه آیرودینامیک هوشمند حاصل فعالیت گروه‌های پژوهشی در دانشگاه‌ها، مراکز تحقیقاتی و صنایع هوافضاست.
+
+در ادامه، تعدادی از پژوهشگران شاخص این حوزه و زمینه فعالیت آن‌ها معرفی می‌شوند.
+
+۹.۱. Antony Jameson
+
+آنتونی جیمسون از چهره‌های تأثیرگذار در توسعه دینامیک سیالات محاسباتی و بهینه‌سازی آیرودینامیکی است.
+
+فعالیت‌های علمی او در توسعه روش‌های طراحی آیرودینامیکی مبتنی بر CFD و روش الحاقی (Adjoint Method) نقش مهمی داشته است.
+
+روش الحاقی امکان محاسبه حساسیت عملکرد آیرودینامیکی نسبت به تغییرات هندسی را فراهم می‌کند و یکی از پایه‌های مهم بهینه‌سازی مدرن هواپیما به شمار می‌رود.
+
+۹.۲. Joaquim R. R. A. Martins
+
+خواکیم مارتینز از پژوهشگران برجسته در حوزه بهینه‌سازی طراحی هوافضا و طراحی چندرشته‌ای مهندسی است.
+
+فعالیت‌های پژوهشی او در دانشگاه میشیگان، به‌ویژه در بهینه‌سازی آیرودینامیکی و سازه‌ای، از جمله زمینه‌های مهم توسعه طراحی محاسباتی هواپیماست.
+
+او همچنین همراه با Jichao Li و Xiaosong Du در پژوهش مروری سال ۲۰۲۲ درباره یادگیری ماشین در بهینه‌سازی شکل آیرودینامیکی مشارکت داشته است.
+
+۹.۳. George Em Karniadakis
+
+جورج کارنیاداکیس از پژوهشگران شناخته‌شده در زمینه ریاضیات کاربردی، مکانیک سیالات محاسباتی و یادگیری ماشین علمی است.
+
+فعالیت‌های او در توسعه روش‌های ترکیبی یادگیری عمیق و قوانین فیزیکی، به گسترش چارچوب شبکه‌های عصبی آگاه از فیزیک کمک کرده است.
+
+۹.۴. Maziar Raissi و Paris Perdikaris
+
+این دو پژوهشگر همراه با کارنیاداکیس در توسعه چارچوب PINNs نقش داشته‌اند.
+
+دستاورد مهم این گروه، ارائه رویکردی برای ترکیب داده‌ها و قوانین فیزیکی در آموزش شبکه‌های عصبی بود؛ رویکردی که بعدها در مسائل متنوع مهندسی و مکانیک سیالات مورد توجه قرار گرفت.
+
+۹.۵. Thomas P. Dussauge و Woong Je Sung
+
+این پژوهشگران به همراه Olivia J. Pinon Fischer و Dimitri N. Mavris در سال ۲۰۲۳ مقاله‌ای با عنوان «رویکرد یادگیری تقویتی برای بهینه‌سازی شکل پروفیل بال» منتشر کردند.
+
+این پژوهش نشان‌دهنده کاربرد یادگیری تقویتی در جست‌وجو و بهینه‌سازی هندسه پروفیل‌های آیرودینامیکی است.
+
+در چنین رویکردی، الگوریتم هوشمند از طریق تعامل با محیط طراحی و دریافت بازخورد، به‌تدریج راه‌حل‌های مناسب‌تری را شناسایی می‌کند.
+
+۹.۶. Christian Sabater، Philipp Stuermer و Philipp Bekemeyer
+
+این پژوهشگران در مطالعه‌ای با عنوان «پیش‌بینی سریع آیرودینامیک هواپیما با استفاده از روش‌های یادگیری عمیق» در سال ۲۰۲۲ به بررسی استفاده از یادگیری عمیق برای تسریع پیش‌بینی‌های آیرودینامیکی پرداختند.
+
+اهمیت این پژوهش در ارتباط مستقیم آن با تحلیل آیرودینامیک هواپیما و تلاش برای کاهش هزینه محاسباتی ارزیابی شرایط مختلف جریان است.
+
+۱۰. کاربردهای صنعتی هوش مصنوعی در صنعت هوافضا
+
+هوش مصنوعی در آیرودینامیک تنها به محیط‌های دانشگاهی محدود نمی‌شود. این فناوری ظرفیت استفاده در بخش‌های مختلف صنعت هوافضا را دارد.
+
+▪ طراحی و توسعه هواپیما
+
+در فرآیند طراحی هواپیما، مدل‌های یادگیری ماشین می‌توانند برای تحلیل هندسه بال، بدنه، سطوح کنترلی و عملکرد آیرودینامیکی استفاده شوند.
+
+▪ توسعه موتورهای هوایی
+
+در تحلیل جریان هوا در اطراف اجزای موتور، ورودی هوا و بخش‌های مختلف سامانه پیشرانش، روش‌های هوشمند می‌توانند به پردازش و پیش‌بینی داده‌های پیچیده کمک کنند.
+
+▪ تحلیل پایداری و عملکرد پروازی
+
+ترکیب داده‌های حسگرها، مدل‌های فیزیکی و الگوریتم‌های هوشمند می‌تواند در پایش عملکرد سامانه‌های پروازی و تحلیل شرایط عملیاتی کاربرد داشته باشد.
+
+▪ دوقلوی دیجیتال هواپیما
+
+دوقلوی دیجیتال یک مدل مجازی از سامانه فیزیکی است که با دریافت اطلاعات واقعی، وضعیت و عملکرد آن را تحلیل می‌کند.
+
+در آینده، ترکیب دوقلوی دیجیتال با مدل‌های هوش مصنوعی می‌تواند امکان پایش هوشمند عملکرد هواپیما، بررسی تغییرات شرایط جریان و توسعه روش‌های نگهداری پیش‌بینانه را فراهم کند.
+
+۱۱. چالش‌ها و محدودیت‌های فناوری
+
+با وجود پیشرفت‌های قابل‌توجه، استفاده از هوش مصنوعی در آیرودینامیک همچنان با چالش‌های علمی و مهندسی همراه است.
+
+• کیفیت داده‌ها: دقت مدل‌های هوشمند به کیفیت داده‌های آموزشی وابسته است. داده‌های نادرست یا محدود می‌توانند باعث کاهش قابلیت پیش‌بینی شوند.
+• تعمیم‌پذیری: عملکرد مناسب یک مدل در شرایط مشخص، تضمین‌کننده عملکرد آن در تمام سرعت‌ها، هندسه‌ها و شرایط پروازی نیست.
+• سازگاری فیزیکی: خروجی مدل باید با قوانین بنیادی مکانیک سیالات سازگار باشد.
+• هزینه آموزش: توسعه مدل‌های عمیق و دقیق ممکن است به منابع محاسباتی و داده‌های گسترده نیاز داشته باشد.
+• اعتبارسنجی مهندسی: نتایج هوش مصنوعی باید با شبیه‌سازی‌های معتبر و داده‌های تجربی ارزیابی شوند.
+
+بنابراین، آینده این حوزه به همکاری میان دانش آیرودینامیک، ریاضیات، مکانیک سیالات، علوم رایانه و مهندسی هوافضا وابسته است.
+
+۱۲. چشم‌انداز آینده؛ از شبیه‌سازی تا طراحی هوشمند هواپیما
+
+یکی از مسیرهای مهم توسعه فناوری هوافضا، حرکت به سمت سامانه‌های طراحی هوشمند است.
+
+در چنین سامانه‌هایی، هوش مصنوعی می‌تواند در کنار مهندسان، گزینه‌های مختلف طراحی را ارزیابی کند، عملکرد هندسه‌های متفاوت را پیش‌بینی کند و طرح‌های مناسب را برای بررسی‌های دقیق‌تر پیشنهاد دهد.
+
+توسعه مدل‌های پیشرفته پیش‌بینی جریان، شبکه‌های عصبی آگاه از فیزیک، روش‌های بهینه‌سازی خودکار و دوقلوهای دیجیتال می‌تواند فرآیند طراحی و تحلیل هواپیما را متحول کند.
+
+در آینده، انتظار می‌رود پیوند میان هوش مصنوعی و مهندسی هوافضا از مرحله تحلیل داده فراتر رود و به بخشی جدایی‌ناپذیر از فرآیند طراحی، آزمایش و توسعه سامانه‌های پروازی تبدیل شود.
+
+البته تحقق این چشم‌انداز نیازمند اعتبارسنجی دقیق، توسعه روش‌های قابل‌اعتماد و همکاری میان پژوهشگران و صنایع تخصصی است.
+
+۱۳. نتیجه‌گیری
+
+تلفیق هوش مصنوعی و آیرودینامیک یکی از مسیرهای مهم تحول در مهندسی مکانیک و هوافضاست. کاربرد یادگیری ماشین در پیش‌بینی میدان جریان، بهینه‌سازی هندسه بال، تحلیل آشفتگی، بررسی لایه مرزی و توسعه مدل‌های جانشین، ظرفیت‌های جدیدی برای حل مسائل پیچیده مهندسی ایجاد کرده است.
+
+پژوهش‌های دانشمندانی مانند آنتونی جیمسون، جورج کارنیاداکیس، مازیار رئیسی و خواکیم مارتینز نشان می‌دهد که پیوند میان دانش فیزیک، روش‌های محاسباتی و هوش مصنوعی می‌تواند افق‌های تازه‌ای در طراحی و تحلیل سامانه‌های مهندسی ایجاد کند.
+
+با این حال، هوش مصنوعی جایگزین اصول فیزیک و دانش مهندسی نیست؛ بلکه ابزاری قدرتمند برای گسترش توانایی انسان در تحلیل، پیش‌بینی و طراحی است.
+
+آینده آیرودینامیک در گرو ترکیب دانش علمی، نوآوری محاسباتی و تفکر مهندسی خواهد بود.
+
+۱۴. ABRIX؛ مهندسی امروز، فناوری فردا
+
+ABRIX | ENGINEERING & FUTURE TECHNOLOGIES
+
+فناوری زمانی معنا پیدا می‌کند که دانش به نوآوری و نوآوری به محصولی واقعی تبدیل شود.
+
+ABRIX با نگرشی آینده‌نگر، بر پیوند میان مهندسی مکانیک، هوش مصنوعی، هوافضا، رباتیک و فناوری‌های پیشرفته تمرکز دارد.
+
+هدف ما تنها دنبال کردن تحولات علمی نیست؛ بلکه شناخت، بررسی و مشارکت در توسعه فناوری‌هایی است که می‌توانند آینده صنعت را شکل دهند.
+
+از آیرودینامیک هوشمند و تحلیل محاسباتی گرفته تا سامانه‌های پیشرفته خودرو، قطعات مهندسی و فناوری‌های نوین، مسیر ABRIX بر پایه یادگیری مستمر، پژوهش علمی و نوآوری بنا شده است.
+
+ما به آینده به‌عنوان مقصدی دور نگاه نمی‌کنیم؛ آینده نتیجه تصمیم‌ها، دانش و تلاش‌هایی است که امروز شکل می‌گیرند.
+
+ABRIX؛ با نوآوری پیش می‌رویم و برای آینده می‌سازیم.
+
+Driven by Innovation. Built for the Future.
+
+منابع و مراجع علمی
+
+۱. Li, J., Du, X., & Martins, J. R. R. A. (2022). Machine Learning in Aerodynamic Shape Optimization. Progress in Aerospace Sciences, 134, 100849.
+
+۲. Raissi, M., Perdikaris, P., & Karniadakis, G. E. (2019). Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations. Journal of Computational Physics, 378, 686–707.
+
+۳. Dussauge, T. P., Sung, W. J., Pinon Fischer, O. J., & Mavris, D. N. (2023). A reinforcement learning approach to airfoil shape optimization. Scientific Reports, 13, 9753.
+
+۴. Sabater, C., Stuermer, P., & Bekemeyer, P. (2022). Fast Predictions of Aircraft Aerodynamics Using Deep-Learning Techniques. AIAA Journal.
+
+۵. Jameson, A. (2022). Aerodynamic design optimization: Challenges and perspectives. Computers & Fluids, 239, 105391.
+
+۶. Wang, L., Zhang, H., Wang, C., Tao, J., Lan, X., Sun, G., & Feng, J. (2024). A Review of Intelligent Airfoil Aerodynamic Optimization Methods Based on Data-Driven Advanced Models. Mathematics, 12(10), 1417.
+
+یادداشت علمی: این مقاله یک مرور علمی بر پژوهش‌های منتشرشده است و نتایج یادشده متعلق به پژوهشگران و منابع اصلی هستند، نه آزمایش مستقل ABRIX. برای تبدیل آن به مقاله پژوهشی اصیل، باید نتایج شبیه‌سازی یا آزمایش اختصاصی نیز اضافه شوند.`;
+const T={
+en:{n_home:'Home',n_tech:'Technology',n_projects:'Projects',n_articles:'Articles',n_about:'About',n_contact:'Contact',
+kick:'TECHNOLOGY \u00b7 INNOVATION \u00b7 FUTURE',h1a:'BEYOND',h1b:'ORDINARY.',hero_p:'Exploring emerging technologies, sharing knowledge and creating ideas that shape the future.',explore:'EXPLORE MORE',scroll:'Scroll Down',th_lab:'01 / TECHNOLOGY',th_h:'The Future Is Here.',th_p:'Discover the latest advancements in AI, robotics, and more.',th_btn:'READ ARTICLES',
+q_tech:'Emerging Tech & Articles',q_projects:'ABRIX Projects',q_about:'Our Story & Mission',q_contact:'Get in Touch',
+h_proj:'Our Projects',h_proj_p:'Things we are building and testing at ABRIX.',
+h_tech:'Emerging Technologies',h_tech_p:'Short explanations of the technologies that are changing the world.',
+h_art:'Articles',h_art_p:'Articles and write-ups from ABRIX. Tap an article to read it.',
+h_about:'About Us',about_p:'ABRIX is a tech page on YouTube and Instagram. We explore new technologies, explain them simply and build ideas around them.',
+a_me:'Founder',a_ch:'Our channels',a_ch_p:'On our YouTube channel and Instagram page we share videos and posts about AI, robotics and future technologies. Follow us to see new content first.',a_find:'Find us',
+h_contact:'Contact Us',contact_p:'Send us a message, or reach us on YouTube and Instagram.',f_name:'Your name',f_mail:'Your email',f_msg:'Your message',send:'SEND MESSAGE',read:'Read more',
+tech:[['','AI & Machine Learning','Systems that learn from data to recognise images, understand language and make predictions.'],['','Robotics & Automation','Machines that sense, decide and move, from factory arms to humanoid robots.'],['','Future Technologies','Quantum computing, new energy and smart cities: ideas moving from labs to daily life.']],
+proj:[['ABRIX Website','Our own bilingual site, built to share technology articles and projects.','Web'],['ABRIX YouTube','Videos that explain emerging technology in simple language.','Video'],['Next project','Details coming soon. Edit this card in the code.','Soon']],
+art:[['What is Artificial Intelligence?','AI','Artificial intelligence is software that learns patterns from large amounts of data.\n\nInstead of following fixed rules, it improves with examples. That is how it recognises faces, translates text and recommends videos.\n\n(Replace this text with your own article.)'],['Robots in Industry','Robotics','Robots now weld, paint and move parts in factories with high precision.\n\nAs sensors and AI get cheaper, robots are moving into hospitals, farms and homes.\n\n(Replace this text with your own article.)'],['کاربرد هوش مصنوعی در آیرودینامیک؛ تحول در طراحی، تحلیل و آینده مهندسی هوافضا','AI',AI_AERO_FA,'rtl','بررسی تخصصی کاربردهای هوش مصنوعی در آیرودینامیک: پیش‌بینی میدان جریان، بهینه‌سازی بال، تحلیل آشفتگی، شبکه‌های عصبی آگاه از فیزیک و مدل‌های جانشین.']]},
+fa:{n_home:'خانه',n_tech:'فناوری',n_projects:'پروژه‌ها',n_articles:'مقالات',n_about:'درباره ما',n_contact:'ارتباط با ما',
+kick:'فناوری \u00b7 نوآوری \u00b7 آینده',h1a:'فراتر از',h1b:'معمولی.',hero_p:'بررسی فناوری‌های نوظهور، اشتراک دانش و ساختن ایده‌هایی که آینده را شکل می‌دهند.',explore:'بیشتر بدانید',scroll:'برای ادامه پایین بروید',th_lab:'۰۱ / فناوری',th_h:'آینده همین‌جاست.',th_p:'جدیدترین پیشرفت‌ها در هوش مصنوعی، رباتیک و بیشتر را کشف کنید.',th_btn:'خواندن مقالات',
+q_tech:'فناوری‌های نوظهور و مقالات',q_projects:'پروژه‌های ABRIX',q_about:'داستان و هدف ما',q_contact:'با ما در تماس باشید',
+h_proj:'پروژه‌های ما',h_proj_p:'کارهایی که در ABRIX می‌سازیم و آزمایش می‌کنیم.',
+h_tech:'فناوری‌های نوظهور',h_tech_p:'توضیح کوتاه درباره فناوری‌هایی که دنیا را تغییر می‌دهند.',
+h_art:'مقالات',h_art_p:'مقاله‌ها و یادداشت‌های ABRIX. روی هر مقاله بزنید تا بخوانید.',
+h_about:'درباره ما',about_p:'ABRIX یک پیج فناوری در یوتیوب و اینستاگرام است. فناوری‌های جدید را بررسی می‌کنیم، ساده توضیح می‌دهیم و روی آن‌ها ایده می‌سازیم.',
+a_me:'مؤسس',a_ch:'کانال‌های ما',a_ch_p:'در یوتیوب و اینستاگرام ویدیو و پست درباره هوش مصنوعی، رباتیک و فناوری‌های آینده منتشر می‌کنیم. ما را دنبال کنید تا محتوای جدید را زودتر ببینید.',a_find:'ما را پیدا کنید',
+h_contact:'ارتباط با ما',contact_p:'برایمان پیام بفرستید یا از طریق یوتیوب و اینستاگرام با ما در ارتباط باشید.',f_name:'نام شما',f_mail:'ایمیل شما',f_msg:'پیام شما',send:'ارسال پیام',read:'ادامه مطلب',
+tech:[['','هوش مصنوعی و یادگیری ماشین','سیستم‌هایی که از داده یاد می‌گیرند تا تصویر را تشخیص دهند، زبان را بفهمند و پیش‌بینی کنند.'],['','رباتیک و اتوماسیون','ماشین‌هایی که حس می‌کنند، تصمیم می‌گیرند و حرکت می‌کنند؛ از بازوهای کارخانه تا ربات‌های انسان‌نما.'],['','فناوری‌های آینده','محاسبات کوانتومی، انرژی‌های نو و شهرهای هوشمند؛ ایده‌هایی که از آزمایشگاه به زندگی روزمره می‌آیند.']],
+proj:[['وب‌سایت ABRIX','سایت دو زبانه خودمان برای انتشار مقالات و پروژه‌های فناوری.','وب'],['یوتیوب ABRIX','ویدیوهایی که فناوری‌های نوظهور را ساده توضیح می‌دهند.','ویدیو'],['پروژه بعدی','به‌زودی. این کارت را در کد ویرایش کنید.','به‌زودی']],
+art:[['هوش مصنوعی چیست؟','هوش مصنوعی','هوش مصنوعی نرم‌افزاری است که الگوها را از حجم زیادی داده یاد می‌گیرد.\n\nبه‌جای قوانین ثابت، با مثال بهتر می‌شود. به همین شکل چهره را تشخیص می‌دهد، متن را ترجمه می‌کند و ویدیو پیشنهاد می‌دهد.\n\n(این متن را با مقاله خودتان جایگزین کنید.)'],['ربات‌ها در صنعت','رباتیک','ربات‌ها امروز در کارخانه‌ها با دقت بالا جوشکاری، رنگ‌کاری و جابه‌جایی قطعات را انجام می‌دهند.\n\nبا ارزان‌تر شدن سنسورها و هوش مصنوعی، ربات‌ها به بیمارستان، مزرعه و خانه هم می‌روند.\n\n(این متن را با مقاله خودتان جایگزین کنید.)'],['کاربرد هوش مصنوعی در آیرودینامیک؛ تحول در طراحی، تحلیل و آینده مهندسی هوافضا','هوش مصنوعی',AI_AERO_FA,'rtl','بررسی تخصصی کاربردهای هوش مصنوعی در آیرودینامیک: پیش‌بینی میدان جریان، بهینه‌سازی بال، تحلیل آشفتگی، شبکه‌های عصبی آگاه از فیزیک و مدل‌های جانشین.']]}
+};
+
+const X={fa:{h1:'طراحی در سالیدورکس، با فکرِ هوش مصنوعی',lead:'ABRIX جایی است برای یادگیری ترکیب مدل‌سازی مهندسی و هوش مصنوعی؛ از اولین اسکچ تا قطعه‌ی بهینه‌شده.',b1:'خواندن مقالات',b2:'ببینید چطور کار می‌کند',h_tech:'جایی که AI به سالیدورکس می‌رسد',h_tech_p:'سه مسیر عملی برای طراح مکانیک.',steps:['اسکچ','اکسترود','سوراخ‌کاری','فیلت'],
+tech:[['طراحی مولد','قیدها، بارها و جنس را مشخص می‌کنید و الگوریتم شکل‌های سبک و مقاوم پیشنهاد می‌دهد.'],['ماکرو و API','با کمک دستیارهای هوشمند، ماکروهای VBA برای کارهای تکراری سالیدورکس بنویسید.'],['شبیه‌سازی هوشمند','مدل‌های جانشین نتیجه‌ی تحلیل را سریع تخمین می‌زنند تا گزینه‌های بیشتری را بررسی کنید.']],
+new:[['شروع ترکیب AI با سالیدورکس','سالیدورکس','۱. یک کار تکراری را انتخاب کنید؛ مثلاً خروجی گرفتن STEP یا PDF.\n۲. مراحلش را با Macro Recorder ضبط کنید.\n۳. کد ضبط‌شده را به یک دستیار هوش مصنوعی بدهید و بخواهید تعمیمش دهد.\n۴. ماکرو را اول روی کپی فایل‌ها آزمایش کنید.\n\nهوش مصنوعی ممکن است نام توابع API را اشتباه بنویسد؛ همیشه با راهنمای رسمی مقایسه کنید.'],['طراحی مولد و بهینه‌سازی توپولوژی','طراحی','بهینه‌سازی توپولوژی ماده‌ی کم‌اثر را از قطعه حذف می‌کند. در SOLIDWORKS Simulation (در لایسنس‌های مناسب) مطالعه‌ی Topology Study همین کار را انجام می‌دهد.\n\nبارها و تکیه‌گاه‌ها را دقیق تعریف کنید، نواحی اتصال را حفظ کنید و نتیجه را برای ساخت دوباره مدل و تحلیل کنید.']],
+pn:['دستیار طراحی سالیدورکس','ایده‌ی بعدی ABRIX: راهنمایی هوشمند هنگام مدل‌سازی.','به‌زودی'],bot:'دستیار ABRIX',botnote:'پاسخ‌های آماده درباره‌ی سالیدورکس؛ هنوز مدل زبانی زنده نیست.',askph:'سؤالتان را بنویسید',go:'بپرس',fab:'دستیار AI',hi:'سلام! درباره‌ی اسکچ، اکسترود، فیلت، اسمبلی، ماکرو یا تحلیل بپرسید.',no:'برای این سؤال پاسخ آماده ندارم. یکی از موضوع‌های پایین را امتحان کنید یا از بخش تماس پیام بدهید.'},
+en:{h1:'SolidWorks design, thinking with AI',lead:'ABRIX is where engineering CAD meets artificial intelligence, from the first sketch to an optimised part.',b1:'Read articles',b2:'See how it works',h_tech:'Where AI meets SolidWorks',h_tech_p:'Three practical paths for a mechanical designer.',steps:['Sketch','Extrude','Holes','Fillet'],
+tech:[['Generative design','Set constraints, loads and material, and algorithms propose light, strong shapes.'],['Macros and API','Use AI assistants to draft VBA macros for repetitive SolidWorks work.'],['Smarter simulation','Surrogate models estimate results quickly so you can compare more options.']],
+new:[['Getting started with AI and SolidWorks','SolidWorks','1. Pick a repetitive task, such as STEP or PDF export.\n2. Record it with Macro Recorder.\n3. Ask an AI assistant to generalise the code.\n4. Test on copies of your files.\n\nAI can invent API names, so check the official help.'],['Generative design and topology optimisation','Design','Topology optimisation removes material that carries little load. SOLIDWORKS Simulation (in suitable licences) offers a Topology Study.\n\nDefine loads and fixtures carefully, preserve interfaces, then remodel and re-analyse.']],
+pn:['SolidWorks design assistant','The next ABRIX idea: smart guidance while you model.','Soon'],bot:'ABRIX assistant',botnote:'Ready-made SolidWorks answers; not a live language model yet.',askph:'Type your question',go:'Ask',fab:'AI assistant',hi:'Hi! Ask about sketches, extrude, fillet, assemblies, macros or simulation.',no:'I have no ready answer for that. Try a topic below or send a message from Contact.'}};
+const K=[['sketch|اسکچ','اسکچ را کامل مقید کنید (خطوط مشکی شوند) و آن را ساده نگه دارید.','Fully define sketches (black lines) and keep them simple.'],['extrud|اکسترود','Features ← Extruded Boss/Base: پروفیل بسته بکشید و عمق بدهید.','Features → Extruded Boss/Base: draw a closed profile and set depth.'],['fillet|فیلت','فیلت‌ها را آخر درخت طراحی اضافه کنید تا ویرایش مدل ساده بماند.','Add fillets late in the feature tree so edits stay easy.'],['assembl|mate|اسمبلی|مونتاژ','اولین قطعه را ثابت کنید، سپس با Mate (هم‌مرکز، هم‌سطح) بقیه را ببندید.','Fix the first part, then use concentric and coincident mates.'],['macro|api|ماکرو','Tools ← Macro ← Record؛ سپس کد VBA را ویرایش کنید.','Tools → Macro → Record, then edit the VBA.'],['simul|stress|تحلیل|تنش','در Simulation: جنس، تکیه‌گاه، بار، مش و اجرا. با ریزکردن مش، همگرایی را بررسی کنید.','Simulation: material, fixtures, loads, mesh, run. Refine the mesh to check convergence.']];
+const MORE=[["قطعه‌سازی خودرو: براکت صندلی جنرال موتورز", "خودرو", "جنرال موتورز و Autodesk در سال ۲۰۱۸ براکت اتصال کمربند ایمنی به صندلی را با طراحی مولد بازطراحی کردند. قطعه‌ای که از ۸ جزء ساخته می‌شد به یک قطعه‌ی فولاد ضدزنگِ چاپ سه‌بعدی تبدیل شد که ۴۰٪ سبک‌تر و ۲۰٪ مقاوم‌تر بود. نرم‌افزار بیش از ۱۵۰ طرح پیشنهاد داد.\n\nاین یک نمونه‌ی اثبات مفهوم بود، نه قطعه‌ی تولید انبوه. درس آن برای طراح: قیدها و نقاط اتصال را دقیق تعریف کنید و سپس گزینه‌ها را از نظر ساخت‌پذیری بسنجید.", "rtl", "جنرال موتورز و Autodesk در سال ۲۰۱۸ براکت اتصال کمربند ایمنی به صندلی را با طراحی مولد بازطراحی کردند.", [["Autodesk: General Motors", "https://www.autodesk.com/customer-stories/general-motors-generative-design"], ["CompositesWorld", "https://www.compositesworld.com/news/gm-seat-bracket-made-with-autodesk-generative-design-software"]]], ["هواپیما: دیواره‌ی بیونیک ایرباس", "هوافضا", "ایرباس و Autodesk دیواره‌ی بین کابین و آشپزخانه‌ی هواپیما را با الگوریتم‌هایی الهام‌گرفته از رشد استخوان طراحی کردند. طرح اولیه ۴۵٪ (حدود ۳۰ کیلوگرم) سبک‌تر از دیواره‌ی رایج بود و با آلیاژ Scalmalloy چاپ سه‌بعدی شد.\n\nدر نسخه‌ی دوم، برای تولید مقرون‌به‌صرفه‌تر، قالب پلاستیکی چاپ شد و قطعه با آلیاژی که برای پرواز تأیید شده بود ریخته‌گری شد. پس بهترین طرح باید با روش ساخت هم سازگار باشد.", "rtl", "ایرباس و Autodesk دیواره‌ی بین کابین و آشپزخانه‌ی هواپیما را با الگوریتم‌هایی الهام‌گرفته از رشد استخوان طراحی کردند.", [["Autodesk News: Bionic Partition", "https://adsknews.autodesk.com/en/?p=1123"], ["Autodesk News: Bionic Partition 2.0", "https://adsknews.autodesk.com/en/?p=5646"]]], ["موتور جت: نازل سوخت چاپ سه‌بعدی LEAP", "هوافضا", "نوک نازل سوخت موتور CFM LEAP از نخستین قطعات مشهور هوافضا است که با ساخت افزایشی تولید شد و از سال ۲۰۱۵ در خط تولید قرار گرفت. طراحان GE مسیر جریان سوختی ساختند که بخشی از مشکلات بازده و نگهداری نازل‌های سنتی را حل می‌کرد.\n\nاین مثالِ ساخت افزایشی است، نه لزوماً هوش مصنوعی؛ اما نشان می‌دهد چرا هندسه‌های پیچیده‌ی پیشنهادیِ الگوریتم‌ها امروز قابل ساخت شده‌اند.", "rtl", "نوک نازل سوخت موتور CFM LEAP از نخستین قطعات مشهور هوافضا است که با ساخت افزایشی تولید شد و از سال ۲۰۱۵ در خط تولید قرار گرفت.", [["SME: 3D Printing Cleared for Takeoff", "https://www.sme.org/technologies/articles/2020/january/3d-printing-cleared-for-takeoff/"], ["SME: AM Producers", "https://www.sme.org/technologies/articles/2018/february/am-producers-seek-solutions-to-production-barriers/"]]], ["کنترل کیفیت خودرو با هوش مصنوعی در BMW", "خودرو", "BMW با سامانه‌ی AIQX از دوربین‌ها و حسگرهای خط تولید برای تشخیص نوع قطعه، کامل‌بودن مونتاژ و ناهنجاری‌ها استفاده می‌کند و حتی برخی عیب‌ها را از روی صدا می‌شنود.\n\nدر پروژه‌ی آزمایشی GenAI4Q در کارخانه‌ی رگنسبورگ نیز هوش مصنوعی برای هر خودرو فهرست بازرسی اختصاصی پیشنهاد می‌دهد.", "rtl", "BMW با سامانه‌ی AIQX از دوربین‌ها و حسگرهای خط تولید برای تشخیص نوع قطعه، کامل‌بودن مونتاژ و ناهنجاری‌ها استفاده می‌کند و حتی برخی عیب‌ها را از روی صدا می‌شنود.\n\nدر پروژه‌ی آزمایشی GenAI4Q در کارخانه‌ی رگنسبورگ نیز هوش مصنوعی برای هر خودرو فهرست بازرسی اختصاصی پیشنهاد می‌دهد..", [["BMW Group: AIQX", "https://www.bmwgroup.com/en/news/general/2023/aiqx.html"], ["BMW PressClub: GenAI4Q", "https://www.press.bmwgroup.com/global/article/detail/T0449729EN/artificial-intelligence-as-a-quality-booster"]]], ["دستیارهای هوشمند در سالیدورکس", "سالیدورکس", "داسو سیستمز دستیارهای مجازی AURA، LEO و MARIE را معرفی کرده است. AURA دانش و زمینه‌ی پروژه را سازمان می‌دهد و LEO روی استدلال مهندسی مانند مکانیک، سازه، حرکت، شبیه‌سازی و ساخت تمرکز دارد.\n\nدسترسی به امکانات به نسخه، لایسنس و پلتفرم 3DEXPERIENCE بستگی دارد؛ پیش از برنامه‌ریزی آن را بررسی کنید.", "rtl", "داسو سیستمز دستیارهای مجازی AURA، LEO و MARIE را معرفی کرده است.", [["SOLIDWORKS Blog", "https://blogs.solidworks.com/products/solidworks/recapping-day-one-at-3dexperience-world-2026"], ["SOLIDWORKS: What’s New 2026", "https://www.solidworks.com/product/whats-new-2026.md"]]], ["آینده: ربات‌ها و «هوش مصنوعی فیزیکی» در کارخانه", "آینده", "هوش مصنوعی از نرم‌افزار وارد ماشین‌ها می‌شود. BMW گزارش داده که ربات انسان‌نمای Figure 02 طی ده ماه در تولید بیش از ۳۰ هزار BMW X3 کمک کرده است.\n\nبرداشت ABRIX (پیش‌بینی، نه واقعیت قطعی): طراح آینده علاوه بر خود قطعه، باید به این فکر کند که ربات چگونه آن را می‌گیرد، بازرسی و مونتاژ می‌کند.", "rtl", "هوش مصنوعی از نرم‌افزار وارد ماشین‌ها می‌شود.", [["BMW PressClub: Physical AI", "https://www.press.bmwgroup.com/global/article/detail/T0458778EN/"]]]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let L='fa';try{L=localStorage.getItem('abrix_lang')||'fa'}catch(e){}
+const esc=s=>String(s).replace(/</g,'&lt;');
+const say=(t,u)=>{const d=document.createElement('div');d.className='m'+(u?' u':'');d.textContent=t;$('#log').append(d);$('#log').scrollTop=1e6};
+function answer(q){if(!q.trim())return;say(q,1);const k=K.find(k=>new RegExp(k[0],'i').test(q));say(k?k[L==='fa'?1:2]:X[L].no)}
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.08});
+function render(){const d={...T[L],...X[L]};document.documentElement.lang=L;document.documentElement.dir=L==='fa'?'rtl':'ltr';
+$$('[data-t]').forEach(e=>e.textContent=d[e.dataset.t]);$$('[data-ph]').forEach(e=>e.placeholder=d[e.dataset.ph]);
+$('nav').innerHTML=['tech','projects','articles','about','contact'].map(i=>`<a href="#${i}">${d['n_'+i]}</a>`).join('');
+$('#lang').textContent=L==='fa'?'EN':'فا';$('#fab').textContent=d.fab;
+$('.tree').innerHTML=d.steps.map((s,i)=>`<button data-s="${i}">${s}</button>`).join('');$$('.tree button').forEach(b=>b.onclick=()=>{auto=0;set(+b.dataset.s)});set(step);
+const c=(h,p,t)=>`<div class="card rv"><small>${t||''}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`;
+$('#techG').innerHTML=d.tech.map(x=>c(x[0],x[1])).join('');
+$('#projG').innerHTML=[...T[L].proj.slice(0,2),d.pn].map(x=>c(x[0],x[1],x[2])).join('');
+const arts=[...MORE,...d.new,...T[L].art.slice(2).map(a=>[a[0],a[1],a[2].replace(/\n*\([^()]*(جایگزین|Replace)[^()]*\)/,''),a[3],a[4]])];
+$('#artG').innerHTML=arts.map((a,i)=>`<article class="card rv"><small>${a[1]}</small><h3>${esc(a[0])}</h3><p>${esc(a[4]||a[2].slice(0,130)+'…')}</p><button data-i="${i}">${d.read}</button></article>`).join('');
+$$('[data-i]').forEach(b=>b.onclick=()=>{const a=arts[b.dataset.i];$('#mt').textContent=a[0];$('#mb').textContent=a[2];$('#ms').innerHTML=(L==='fa'?'<b>منابع</b><br>':'<b>Sources</b><br>')+(a[5]?a[5].map(s=>`<a dir="ltr" style="color:#1456f0" target="_blank" rel="noopener" href="${s[1]}">${s[0]}</a>`).join('<br>'):(L==='fa'?'نوشته‌ی ABRIX؛ منبع بیرونی ثبت نشده است.':'Written for ABRIX; no external source recorded.'));$('#dlg').dir=a[3]||(L==='fa'?'rtl':'ltr');$('#dlg').showModal()});
+$('#chips').innerHTML='';(L==='fa'?['اسکچ','فیلت','ماکرو','تحلیل']:['Sketch','Fillet','Macro','Simulation']).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t);$('#chips').append(b)});
+$('#log').innerHTML='';say(d.hi);$$('.rv').forEach(e=>io.observe(e))}
+/* part model */
+const P=$('#part'),p=P.getContext('2d');let step=0,auto=1,h=0;
+function set(i){step=i;$$('.tree button').forEach((b,j)=>b.classList.toggle('on',j===i));if(still)draw(0)}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+setInterval(()=>auto&&!still&&set((step+1)%4),2200);
+function el(x,y,r,f,s){p.beginPath();p.ellipse(x,y,r,r*.5,0,0,7);if(f){p.fillStyle=f;p.fill()}if(s){p.strokeStyle=s;p.stroke()}}
+function cyl(y,r,t,top){const g=p.createLinearGradient(400-r,0,400+r,0);g.addColorStop(0,'#0c3fb5');g.addColorStop(.4,'#5b9bff');g.addColorStop(1,'#1247c9');p.fillStyle=g;p.beginPath();p.ellipse(400,y,r,r*.5,0,0,Math.PI);p.lineTo(400-r,y-t);p.lineTo(400+r,y-t);p.fill();el(400,y-t,r,top,step===3?'#fff':'#0c3fb5')}
+function draw(a){P.width=800;P.height=600;h+=((step?70:0)-h)*(still?1:.08);p.lineWidth=2;
+p.strokeStyle='#dceaff';for(let i=0;i<=800;i+=40){p.beginPath();p.moveTo(i,0);p.lineTo(i,600);p.moveTo(0,i);p.lineTo(800,i);p.stroke()}
+if(h<3){p.setLineDash([10,7]);el(400,380,250,0,'#1456f0');el(400,380,100,0,'#1456f0');p.setLineDash([]);p.fillStyle='#1456f0';p.font='22px Sora';p.fillText('Ø 250',372,230);return}
+p.lineWidth=step===3?5:2;cyl(400,250,h,'#a9c9ff');const y=400-h;
+if(step>1)for(let i=0;i<8;i++){const t=i*Math.PI/4+a/5000;el(400+185*Math.cos(t),y+92*Math.sin(t),24,'#0b2f86','#fff')}
+cyl(y,100,h*1.1,'#cfe1ff');if(step>1)el(400,y-h*1.1,55,'#0b2f86','#fff')}
+/* background: gears + neural links */
+const B=$('#bg'),g=B.getContext('2d');let W,H,G,N;
+function size(){W=B.width=innerWidth;H=B.height=innerHeight;G=[[.04,.2,90,14,1],[.96,.75,130,20,-1],[.86,.14,48,10,1],[.12,.85,60,12,-1],[.55,.95,36,8,1]];N=Array.from({length:W<700?28:65},()=>[Math.random()*W,Math.random()*H,Math.random()-.5,Math.random()-.5])}
+addEventListener('resize',size);size();
+function back(a){g.clearRect(0,0,W,H);const s=scrollY*.0015;g.lineWidth=1.5;
+G.forEach(([x,y,r,n,d])=>{g.save();g.translate(x*W,y*H);g.rotate(d*(a/6000+s)*14/n);g.strokeStyle='#1456f02e';g.beginPath();for(let i=0;i<n*4;i++){const t=i/(n*4)*6.283,q=i%4<2?r:r*.83;g.lineTo(q*Math.cos(t),q*Math.sin(t))}g.closePath();g.stroke();for(const q of[.55,.2]){g.beginPath();g.arc(0,0,r*q,0,7);g.stroke()}for(let i=0;i<6;i++){g.beginPath();g.arc(r*.38*Math.cos(i*1.047),r*.38*Math.sin(i*1.047),r*.07,0,7);g.stroke()}g.restore()});
+N.forEach((n,i)=>{if(!still){n[0]=(n[0]+n[2]*.4+W)%W;n[1]=(n[1]+n[3]*.4+H)%H}g.fillStyle='#1456f066';g.beginPath();g.arc(n[0],n[1],2,0,7);g.fill();for(const m of N.slice(i+1)){const q=Math.hypot(n[0]-m[0],n[1]-m[1]);if(q<130){g.strokeStyle=`rgba(20,140,240,${(1-q/130)*.25})`;g.beginPath();g.moveTo(n[0],n[1]);g.lineTo(m[0],m[1]);g.stroke()}}})}
+function loop(a){back(a);draw(a);if(!still)requestAnimationFrame(loop)}
+$('#lang').onclick=()=>{L=L==='fa'?'en':'fa';try{localStorage.setItem('abrix_lang',L)}catch(e){}render()};
+$('#fab').onclick=()=>$('#chat').classList.toggle('on');$('#x').onclick=()=>$('#dlg').close();
+$('#ask').onsubmit=e=>{e.preventDefault();answer($('#q').value);$('#q').value=''};
+$('#cf').onsubmit=e=>{e.preventDefault();location.href='mailto:abrixtech04@gmail.com?subject='+encodeURIComponent('ABRIX: '+$('#cn').value)+'&body='+encodeURIComponent($('#cm').value+'\n\n'+$('#ce').value)};
+render();loop(0);
+</script></body></html>
